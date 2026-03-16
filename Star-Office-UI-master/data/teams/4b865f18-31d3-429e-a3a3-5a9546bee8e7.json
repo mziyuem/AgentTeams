@@ -1,0 +1,20 @@
+{
+  "team_id": "4b865f18-31d3-429e-a3a3-5a9546bee8e7",
+  "name": "测试",
+  "room_id": 4,
+  "created_at": "2026-03-12T17:26:19.323580",
+  "agents": [
+    {
+      "role": "写作",
+      "goal": "写悬疑小说",
+      "position": 0
+    },
+    {
+      "role": "审查员",
+      "goal": "审查写手小说",
+      "position": 1
+    }
+  ],
+  "process": "sequential",
+  "status": "active"
+}

@@ -1,0 +1,47 @@
+GitHub 推送说明
+===============
+
+当前问题：Git 使用了缓存的旧账号凭据
+
+解决方案：
+
+方法1：使用 Personal Access Token
+---------------------------------
+1. 访问 https://github.com/settings/tokens
+2. 登录 mziyuem 账号
+3. 点击 "Generate new token (classic)"
+4. 勾选 "repo" 权限
+5. 生成并复制 token
+
+6. 在 Git Bash 中执行：
+   cd /f/AgentTeams
+   git remote set-url origin https://YOUR_TOKEN@github.com/mziyuem/AgentTeams.git
+   git push -u origin main
+
+方法2：手动创建仓库后推送
+---------------------------------
+1. 访问 https://github.com/new
+2. 登录 mziyuem 账号
+3. Repository name: AgentTeams
+4. Description: LangGraph Agent Team - Multi-Agent Collaboration Framework
+5. 选择 Public
+6. 不要勾选 "Initialize this repository with a README"
+7. 点击 "Create repository"
+
+8. 在 Git Bash 中执行：
+   cd /f/AgentTeams
+   git push -u origin main
+   (会提示输入用户名和密码/token)
+
+方法3：清除 Windows 凭据管理器
+---------------------------------
+1. 按 Win + R，输入 control
+2. 打开 "凭据管理器" (Credential Manager)
+3. 点击 "Windows 凭据"
+4. 找到所有 git:https://github.com 相关的凭据
+5. 点击展开，然后点击 "删除"
+6. 重新执行 git push，会提示输入新的凭据
+
+当前 Git 配置：
+user.name=mziyuem
+user.email=2081916095@qq.com

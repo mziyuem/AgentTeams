@@ -1,0 +1,23 @@
+{
+  "team_id": "4b865f18-31d3-429e-a3a3-5a9546bee8e7",
+  "agents": [
+    {
+      "agentId": "4b865f18-31d3-429e-a3a3-5a9546bee8e7_写作",
+      "name": "写作",
+      "role": "写作",
+      "state": "idle",
+      "detail": "待命中",
+      "area": "breakroom",
+      "updated_at": "2026-03-12T17:26:19.329529"
+    },
+    {
+      "agentId": "4b865f18-31d3-429e-a3a3-5a9546bee8e7_审查员",
+      "name": "审查员",
+      "role": "审查员",
+      "state": "idle",
+      "detail": "待命中",
+      "area": "breakroom",
+      "updated_at": "2026-03-12T17:26:19.329544"
+    }
+  ]
+}

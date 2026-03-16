@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>多团队协作办公室</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .container {
+            display: flex;
+            flex: 1;
+            padding: 20px;
+            gap: 20px;
+            overflow: hidden;
+            min-height: 0;
+        }
+
+        .sidebar {
+            width: 300px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            overflow-y: auto;
+        }
+
+        .main-content {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            min-height: 0;
+        }
+
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-success {
+            background: #48bb78;
+        }
+
+        .btn-success:hover {
+            background: #38a169;
+        }
+
+        .team-list {
+            margin-top: 20px;
+        }
+
+        .team-item {
+            background: #f7fafc;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .team-item:hover {
+            background: #edf2f7;
+            transform: translateX(5px);
+        }
+
+        .team-item.active {
+            background: #e6fffa;
+            border-left-color: #48bb78;
+        }
+
+        .team-name {
+            font-weight: bold;
+            color: #2d3748;
+            margin-bottom: 5px;
+        }
+
+        .team-info {
+            font-size: 12px;
+            color: #718096;
+        }
+
+        .game-container {
+            flex: 1;
+            background: #2d3748;
+            border-radius: 8px;
+            overflow: auto;
+            position: relative;
+            min-height: 600px;
+        }
+
+        #game-canvas {
+            width: 100%;
+            height: 100%;
+            min-height: 600px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #2d3748;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #4a5568;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e0;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .agent-config {
+            background: #f7fafc;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .agent-config-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .btn-remove {
+            background: #fc8181;
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+
+        .btn-remove:hover {
+            background: #f56565;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .modal-actions button {
+            flex: 1;
+        }
+
+        .status-bar {
+            background: #edf2f7;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #48bb78;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #718096;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🏢 多团队协作办公室</h1>
+        <p>基于 CrewAI 的多智能体协作可视化系统</p>
+    </div>
+
+    <div class="container">
+        <!-- 侧边栏 -->
+        <div class="sidebar">
+            <button class="btn btn-success" onclick="showCreateTeamModal()" style="width: 100%; margin-bottom: 10px;">
+                ➕ 创建新团队
+            </button>
+
+            <button class="btn" onclick="showAssignTaskModal()" style="width: 100%;">
+                📋 分配任务
+            </button>
+
+            <div class="team-list" id="teamList">
+                <div class="loading">加载中...</div>
+            </div>
+        </div>
+
+        <!-- 主内容区 -->
+        <div class="main-content">
+            <div class="status-bar">
+                <div class="status-item">
+                    <span class="status-dot"></span>
+                    <span>系统运行中</span>
+                </div>
+                <div class="status-item">
+                    <span>团队数: <strong id="teamCount">0</strong></span>
+                </div>
+                <div class="status-item">
+                    <span>活跃 Agent: <strong id="agentCount">0</strong></span>
+                </div>
+            </div>
+
+            <div class="game-container">
+                <div id="game-canvas"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 创建团队模态框 -->
+    <div class="modal" id="createTeamModal">
+        <div class="modal-content">
+            <div class="modal-header">创建新团队</div>
+
+            <div class="form-group">
+                <label>团队名称</label>
+                <input type="text" id="teamName" placeholder="例如：AI开发团队">
+            </div>
+
+            <div class="form-group">
+                <label>协作流程</label>
+                <select id="teamProcess">
+                    <option value="sequential">顺序执行 (Sequential)</option>
+                    <option value="hierarchical">层级管理 (Hierarchical)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>团队成员配置</label>
+                <div id="agentsConfig"></div>
+                <button class="btn" onclick="addAgentConfig()" style="margin-top: 10px;">
+                    ➕ 添加成员
+                </button>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn" onclick="hideCreateTeamModal()">取消</button>
+                <button class="btn btn-success" onclick="createTeam()">创建</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 分配任务模态框 -->
+    <div class="modal" id="assignTaskModal">
+        <div class="modal-content">
+            <div class="modal-header">分配任务</div>
+
+            <div class="form-group">
+                <label>选择团队</label>
+                <select id="taskTeamSelect">
+                    <option value="">请选择团队</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>任务描述</label>
+                <textarea id="taskDescription" placeholder="详细描述要完成的任务..." rows="4"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>期望输出</label>
+                <textarea id="taskExpectedOutput" placeholder="说明期望得到什么样的结果..." rows="3"></textarea>
+            </div>
+
+            <div id="taskExecutionStatus" style="display: none; padding: 15px; background: #edf2f7; border-radius: 8px; margin-top: 15px;">
+                <div style="font-weight: bold; margin-bottom: 10px;">执行状态</div>
+                <div id="taskStatusText">准备中...</div>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn" onclick="hideAssignTaskModal()">取消</button>
+                <button class="btn btn-success" onclick="assignTask()" id="assignTaskBtn">开始执行</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="phaser.min.js"></script>
+    <script src="game.js"></script>
+    <script>
+        const API_BASE = 'http://localhost:5000/api';
+        let currentTeamId = null;
+
+        // 加载团队列表
+        async function loadTeams() {
+            try {
+                console.log('Loading teams...');
+                const response = await fetch(`${API_BASE}/crewai/teams`);
+                const data = await response.json();
+                console.log('Teams loaded:', data);
+
+                const teamList = document.getElementById('teamList');
+                teamList.innerHTML = '';
+
+                if (data.teams.length === 0) {
+                    teamList.innerHTML = '<div class="loading">暂无团队，请创建</div>';
+                    return;
+                }
+
+                data.teams.forEach((team, index) => {
+                    const teamItem = document.createElement('div');
+                    teamItem.className = 'team-item';
+                    teamItem.onclick = () => selectTeam(team.team_id);
+
+                    teamItem.innerHTML = `
+                        <div class="team-name">${team.name}</div>
+                        <div class="team-info">
+                            ${team.agents.length} 个成员 | ${team.process}
+                        </div>
+                    `;
+
+                    teamList.appendChild(teamItem);
+
+                    // 自动选择第一个团队
+                    if (index === 0 && !currentTeamId) {
+                        console.log('Auto-selecting first team:', team.team_id);
+                        teamItem.classList.add('active');
+                        currentTeamId = team.team_id;
+                        loadTeamStatus(team.team_id);
+                    }
+                });
+
+                document.getElementById('teamCount').textContent = data.teams.length;
+
+                // 更新任务分配下拉框
+                updateTaskTeamSelect(data.teams);
+            } catch (error) {
+                console.error('加载团队失败:', error);
+            }
+        }
+
+        // 更新任务分配的团队选择下拉框
+        function updateTaskTeamSelect(teams) {
+            const select = document.getElementById('taskTeamSelect');
+            select.innerHTML = '<option value="">请选择团队</option>';
+
+            teams.forEach(team => {
+                const option = document.createElement('option');
+                option.value = team.team_id;
+                option.textContent = `${team.name} (${team.agents.length}人)`;
+                select.appendChild(option);
+            });
+        }
+
+        // 选择团队
+        function selectTeam(teamId) {
+            currentTeamId = teamId;
+
+            // 更新 UI
+            document.querySelectorAll('.team-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.target.closest('.team-item').classList.add('active');
+
+            // 加载团队详情
+            loadTeamStatus(teamId);
+        }
+
+        // 加载团队状态
+        async function loadTeamStatus(teamId) {
+            try {
+                console.log('Loading team status for:', teamId);
+                const response = await fetch(`${API_BASE}/crewai/teams/${teamId}/state`);
+                const data = await response.json();
+                console.log('Team status loaded:', data);
+
+                if (data.success) {
+                    // 更新游戏显示
+                    updateGameDisplay(data.state);
+                }
+            } catch (error) {
+                console.error('加载团队状态失败:', error);
+            }
+        }
+
+        // 显示创建团队模态框
+        function showCreateTeamModal() {
+            document.getElementById('createTeamModal').classList.add('show');
+            document.getElementById('agentsConfig').innerHTML = '';
+            // 默认添加3个成员
+            for (let i = 0; i < 3; i++) {
+                addAgentConfig();
+            }
+        }
+
+        // 隐藏创建团队模态框
+        function hideCreateTeamModal() {
+            document.getElementById('createTeamModal').classList.remove('show');
+        }
+
+        // 显示分配任务模态框
+        function showAssignTaskModal() {
+            document.getElementById('assignTaskModal').classList.add('show');
+            document.getElementById('taskExecutionStatus').style.display = 'none';
+            document.getElementById('taskDescription').value = '';
+            document.getElementById('taskExpectedOutput').value = '';
+        }
+
+        // 隐藏分配任务模态框
+        function hideAssignTaskModal() {
+            document.getElementById('assignTaskModal').classList.remove('show');
+        }
+
+        // 分配任务
+        async function assignTask() {
+            const teamId = document.getElementById('taskTeamSelect').value;
+            const description = document.getElementById('taskDescription').value;
+            const expectedOutput = document.getElementById('taskExpectedOutput').value;
+
+            if (!teamId) {
+                alert('请选择团队');
+                return;
+            }
+
+            if (!description || !expectedOutput) {
+                alert('请填写任务描述和期望输出');
+                return;
+            }
+
+            const statusDiv = document.getElementById('taskExecutionStatus');
+            const statusText = document.getElementById('taskStatusText');
+            const assignBtn = document.getElementById('assignTaskBtn');
+
+            statusDiv.style.display = 'block';
+            statusText.textContent = '正在分配任务并执行，请稍候...';
+            assignBtn.disabled = true;
+
+            try {
+                const response = await fetch(`${API_BASE}/crewai/teams/${teamId}/tasks`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        description: description,
+                        expected_output: expectedOutput
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    statusText.innerHTML = `
+                        <div style="color: #48bb78; font-weight: bold;">✓ 任务执行成功！</div>
+                        <div style="margin-top: 10px; padding: 10px; background: white; border-radius: 5px; max-height: 200px; overflow-y: auto;">
+                            <strong>执行结果：</strong><br>
+                            <pre style="white-space: pre-wrap; font-size: 12px;">${data.result.result || '任务已完成'}</pre>
+                        </div>
+                        <div style="margin-top: 10px; font-size: 12px; color: #718096;">
+                            任务ID: ${data.result.task_id}<br>
+                            完成任务数: ${data.result.tasks_completed}
+                        </div>
+                    `;
+
+                    // 刷新团队状态
+                    loadTeamStatus(teamId);
+                } else {
+                    statusText.innerHTML = `<div style="color: #fc8181;">✗ 执行失败: ${data.error}</div>`;
+                }
+            } catch (error) {
+                console.error('分配任务失败:', error);
+                statusText.innerHTML = `<div style="color: #fc8181;">✗ 执行失败: ${error.message}</div>`;
+            } finally {
+                assignBtn.disabled = false;
+            }
+        }
+
+        // 添加 Agent 配置
+        let agentConfigIndex = 0;
+        function addAgentConfig() {
+            const container = document.getElementById('agentsConfig');
+            const index = agentConfigIndex++;
+
+            const agentDiv = document.createElement('div');
+            agentDiv.className = 'agent-config';
+            agentDiv.id = `agent-${index}`;
+
+            agentDiv.innerHTML = `
+                <div class="agent-config-header">
+                    <strong>成员 ${index + 1}</strong>
+                    <button class="btn btn-remove" onclick="removeAgentConfig(${index})">删除</button>
+                </div>
+                <div class="form-group">
+                    <label>角色</label>
+                    <input type="text" id="role-${index}" placeholder="例如：产品经理">
+                </div>
+                <div class="form-group">
+                    <label>目标</label>
+                    <input type="text" id="goal-${index}" placeholder="例如：分析需求并制定方案">
+                </div>
+                <div class="form-group">
+                    <label>背景故事</label>
+                    <textarea id="backstory-${index}" placeholder="例如：你是一位经验丰富的产品经理..."></textarea>
+                </div>
+            `;
+
+            container.appendChild(agentDiv);
+        }
+
+        // 删除 Agent 配置
+        function removeAgentConfig(index) {
+            const element = document.getElementById(`agent-${index}`);
+            if (element) {
+                element.remove();
+            }
+        }
+
+        // 创建团队
+        async function createTeam() {
+            const name = document.getElementById('teamName').value;
+            const process = document.getElementById('teamProcess').value;
+
+            if (!name) {
+                alert('请输入团队名称');
+                return;
+            }
+
+            // 收集 Agent 配置
+            const agents = [];
+            const agentConfigs = document.querySelectorAll('.agent-config');
+
+            agentConfigs.forEach((config, index) => {
+                const role = document.getElementById(`role-${config.id.split('-')[1]}`).value;
+                const goal = document.getElementById(`goal-${config.id.split('-')[1]}`).value;
+                const backstory = document.getElementById(`backstory-${config.id.split('-')[1]}`).value;
+
+                if (role && goal) {
+                    agents.push({
+                        role: role,
+                        goal: goal,
+                        backstory: backstory || `你是团队中的${role}，负责${goal}`,
+                        allow_delegation: true
+                    });
+                }
+            });
+
+            if (agents.length === 0) {
+                alert('请至少配置一个团队成员');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/crewai/teams`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        name: name,
+                        agents: agents,
+                        process: process
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    alert('团队创建成功！');
+                    hideCreateTeamModal();
+                    loadTeams();
+                } else {
+                    alert('创建失败: ' + data.error);
+                }
+            } catch (error) {
+                console.error('创建团队失败:', error);
+                alert('创建失败: ' + error.message);
+            }
+        }
+
+        // 更新游戏显示
+        function updateGameDisplay(status) {
+            console.log('updateGameDisplay called with:', status);
+            // 这里会调用 Phaser 游戏的更新函数
+            if (window.updateOfficeDisplay) {
+                console.log('Calling window.updateOfficeDisplay');
+                window.updateOfficeDisplay(status);
+            } else {
+                console.error('window.updateOfficeDisplay not found!');
+            }
+        }
+
+        // 定期更新状态
+        setInterval(() => {
+            loadTeams();
+            if (currentTeamId) {
+                loadTeamStatus(currentTeamId);
+            }
+        }, 3000);
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('DOM loaded, loading teams...');
+            loadTeams();
+        });
+    </script>
+</body>
+</html>
